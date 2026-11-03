@@ -1,6 +1,8 @@
 import google from "googleapis";
 import nodemailer from "nodemailer";
 import dotenv from "dotenv";
+import Papa from "papaparse";
+import fs from "fs";
 
 dotenv.config();
 
@@ -55,4 +57,28 @@ async function sendEmail() {
     }
 }
 
-sendEmail();
+function parseGuests(fileName) {
+    const file = fs.readFileSync(fileName, "utf8");
+    const rows = Papa.parse(file, {
+        header: true,
+        dynamicTyping: true,
+    });
+
+    let guests = [];
+
+    rows.data.forEach((row, index) => {
+        if (row["first-name"] && row["email"]) {
+            guests.push({
+                name: row["first-name"],
+                email: row["email"],
+            });
+        }
+    });
+
+    return guests;
+}
+
+const guests = parseGuests("./guest-list.csv");
+console.log(guests);
+
+// sendEmail();
