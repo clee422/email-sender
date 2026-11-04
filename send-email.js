@@ -4,6 +4,12 @@ import dotenv from "dotenv";
 import Papa from "papaparse";
 import fs from "fs";
 
+// Parameters
+const guestListFile = ""; // Path to file containing names and emails
+const senderName = "";
+const emailTitle = "";
+// Also edit email body below
+
 dotenv.config();
 
 async function createTransporter() {
@@ -37,21 +43,24 @@ async function createTransporter() {
     });
 }
 
-async function sendEmail() {
+async function sendEmails(guestList) {
     try {
         const transporter = await createTransporter();
 
         await transporter.verify(); // Sanity check before sending
         console.log("Connected to Gmail ✓");
 
-        const info = await transporter.sendMail({
-            from: `"My App" <${process.env.GMAIL_USER}>`,
-            to: "myemail@gmail.com",
-            subject: "Testing sending email through code",
-            html: "<p>Testing testing hello</p>",
-        });
+        guestList.forEach(async (guest) => {
+            const info = await transporter.sendMail({
+                from: `"${senderName}" <${process.env.GMAIL_USER}>`,
+                to: guest["email"],
+                subject: emailTitle,
+                // EMAIL BODY
+                html: "",
+            });
 
-        console.log("Email sent:", info.messageId);
+            console.log("Email sent:", info.messageId);
+        });
     } catch (error) {
         console.error("Error:", error);
     }
@@ -78,7 +87,7 @@ function parseGuests(fileName) {
     return guests;
 }
 
-const guests = parseGuests("./guest-list.csv");
-console.log(guests);
+const guests = parseGuests(guestListFile);
+// console.log(guests);
 
-// sendEmail();
+sendEmails(guests);
