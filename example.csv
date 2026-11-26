@@ -1,0 +1,3 @@
+first-name,email,other column
+Alice,alice@example.com,"Columns other than ""first-name"" and ""email"" will be ignored"
+Bob,bob@example.com,
