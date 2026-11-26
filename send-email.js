@@ -55,7 +55,6 @@ async function sendEmails(guestList) {
                     from: `"${senderName}" <${process.env.GMAIL_USER}>`,
                     to: guest["email"],
                     subject: emailTitle,
-                    // EMAIL BODY
                     html: emailBody,
                 });
                 console.log("Email sent:", info.messageId);
