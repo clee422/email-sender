@@ -152,3 +152,4 @@ vite.config.ts.timestamp-*
 !example.csv
 
 *.html
+!example.html
