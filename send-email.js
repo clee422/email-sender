@@ -5,10 +5,10 @@ import Papa from "papaparse";
 import fs from "fs";
 
 // Parameters
-const guestListFile = ""; // Path to file containing names and emails
+const guestListFile = ""; // Path to file containing names and emails (e.g. "./sample.csv")
 const senderName = "";
 const emailTitle = "";
-// Also edit email body below
+const emailBody = ``; // Email body in HTML
 
 dotenv.config();
 
@@ -46,23 +46,26 @@ async function createTransporter() {
 async function sendEmails(guestList) {
     try {
         const transporter = await createTransporter();
-
         await transporter.verify(); // Sanity check before sending
         console.log("Connected to Gmail ✓");
 
-        guestList.forEach(async (guest) => {
-            const info = await transporter.sendMail({
-                from: `"${senderName}" <${process.env.GMAIL_USER}>`,
-                to: guest["email"],
-                subject: emailTitle,
-                // EMAIL BODY
-                html: "",
-            });
-
-            console.log("Email sent:", info.messageId);
-        });
+        for (const guest of guestList) {
+            try {
+                const info = await transporter.sendMail({
+                    from: `"${senderName}" <${process.env.GMAIL_USER}>`,
+                    to: guest["email"],
+                    subject: emailTitle,
+                    // EMAIL BODY
+                    html: emailBody,
+                });
+                console.log("Email sent:", info.messageId);
+            } catch {
+                console.error(`Error sending email to ${guest["name"]}`);
+                continue;
+            }
+        }
     } catch (error) {
-        console.error("Error:", error);
+        console.error("Error creating transporter:", error);
     }
 }
 
@@ -89,5 +92,4 @@ function parseGuests(fileName) {
 
 const guests = parseGuests(guestListFile);
 // console.log(guests);
-
 sendEmails(guests);
